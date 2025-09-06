@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>حاسبة الرمل الشطرنج - نظام علم الرمل المتكامل</title>
+    <style>
+        :root {
+            --bg: #000;
+            --card: #070707;
+            --accent: #ffffff;
+            --muted: #9aa3a3;
+            --border: #ffffff;
+            --danger: #ff5c5c;
+            --warning: #ffbd2e;
+            --success: #50fa7b;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--accent);
+            font-family: "Segoe UI", Tahoma, Arial;
+            -webkit-font-smoothing: antialiased;
+            padding: 18px;
+            line-height: 1.6;
+        }
+        
+        header {
+            text-align: center;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            background: linear-gradient(180deg, #050505, #0a0a0a);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .grid-container {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .main-grid {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            justify-content: center;
+        }
+        
+        .cell {
+            width: 50px;
+            height: 50px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        
+        .cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+        
+        .cell.active {
+            background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+        
+        .cell .dots {
+            font-size: 1.2rem;
+            line-height: 1;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        
+        .cell .meta {
+            position: absolute;
+            left: 6px;
+            top: 6px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--accent);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: #1a1a1a;
+            border-color: var(--accent);
+        }
+        
+        .panel {
+            width: 320px;
+            padding: 12px;
+            border-radius: 10px;
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--accent);
+            font-size: 14px;
+            height: auto;
+            min-height: 400px;
+            overflow: auto;
+        }
+        
+        .panel h3 {
+            margin: 4px 0 8px;
+            color: var(--accent);
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .kv {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.03);
+        }
+        
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: var(--card);
+            width: 90%;
+            max-width: 800px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--muted);
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            text-align: center;
+            margin: 0;
+        }
+        
+        .modal-subtitle {
+            text-align: center;
+            color: var(--muted);
+            margin-top: 5px;
+            font-size: 1rem;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .human-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .human-body {
+            position: relative;
+            width: 300px;
+            height: 600px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="600" viewBox="0 0 300 600"><path d="M150 50 C180 50, 200 100, 200 150 C200 200, 180 250, 150 280 C120 250, 100 200, 100 150 C100 100, 120 50, 150 50 Z M150 280 L150 400 M150 400 L200 550 M150 400 L100 550 M150 280 L200 350 L200 450 M150 280 L100 350 L100 450" fill="none" stroke="white" stroke-width="2"/></svg>') no-repeat center;
+            background-size: contain;
+        }
+        
+        .human-point {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .human-point:hover {
+            transform: translate(-50%, -50%) scale(1.3);
+            z-index: 10;
+        }
+        
+        .danger {
+            background-color: var(--danger);
+        }
+        
+        .warning {
+            background-color: var(--warning);
+        }
+        
+        .success {
+            background-color: var(--success);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .info-card {
+            background: rgba(10, 10, 10, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .info-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+        
+        .info-content {
+            line-height: 1.6;
+        }
+        
+        .secret-message {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid var(--accent);
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .algorithm-steps {
+            counter-reset: step-counter;
+            margin-top: 10px;
+        }
+        
+        .algorithm-steps li {
+            counter-increment: step-counter;
+            margin-bottom: 8px;
+            padding-left: 30px;
+            position: relative;
+        }
+        
+        .algorithm-steps li:before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            color: var(--bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .guidance-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .guidance-item {
+            padding: 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .guidance-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--accent);
+        }
+        
+        .human-details {
+            margin-top: 20px;
+        }
+        
+        .human-detail {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .human-detail h4 {
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+        
+        .human-detail p {
+            margin: 5px 0;
+            color: var(--muted);
+        }
+        
+        .human-detail .highlight {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        .calculation-methods {
+            margin-top: 20px;
+        }
+        
+        .calculation-methods h3 {
+            margin-bottom: 10px;
+        }
+        
+        .calculation-methods ul {
+            padding-right: 20px;
+        }
+        
+        .calculation-methods li {
+            margin-bottom: 8px;
+        }
+        
+        .chess-area {
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        
+        .tab {
+            padding: 8px 15px;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+            background: rgba(255, 255, 255, 0.03);
+            transition: all 0.2s;
+        }
+        
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .tab.active {
+            background: var(--accent);
+            color: var(--bg);
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, rgba(241, 196, 15, 0.2), transparent);
+            border: 1px solid rgba(241, 196, 15, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>حاسبة الرمل الشطرنج</h1>
+            <p class="subtitle">نظام متقدم لتوليد وتحليل 16، 32، و64 خانة مع ربطها بأسماء الله الحسنى وعلوم التنجيم</p>
+        </header>
+        
+        <div class="toolbar">
+            <button class="btn" onclick="generatePreset(16)">توليد 16</button>
+            <button class="btn" onclick="generatePreset(32)">توليد 32</button>
+            <button class="btn" onclick="generatePreset(40)">توليد 40</button>
+            <button class="btn" onclick="generatePreset(64)">توليد 64</button>
+            <button class="btn" onclick="toggleChess()">شطرنج / نصف شطرنج</button>
+            <button class="btn" onclick="clearAll()">مسح الكل</button>
+        </div>
+        
+        <p class="instructions">النقر الأيمن: نقطة ● — النقر الأيسر: شخطة — — اضغط على أي خانة فرعية لإدخال الرمز</p>
+        
+        <div class="grid-container">
+            <div class="main-grid">
+                <!-- الصف 1 -->
+                <div class="row" id="row-1"></div>
+                
+                <!-- الصف 2 -->
+                <div class="row" id="row-2"></div>
+                
+                <!-- الصف 3 -->
+                <div class="row" id="row-3"></div>
+                
+                <!-- الصف 4 -->
+                <div class="row" id="row-4"></div>
+                
+                <!-- منطقة الشطرنج / البقية -->
+                <div class="chess-area" id="chess-area"></div>
+            </div>
+            
+            <div class="panel" id="panel">
+                <h3>بيانات الخلية المحددة</h3>
+                <div id="panelContent">
+                    <p class="muted">اضغط على أي خلية لعرض الكود والبيانات (ثنائي → شكل16 → بيت12).</p>
+                </div>
+                
+                <div style="height:12px"></div>
+                
+                <h3>شرح الأشكال والبيوت</h3>
+                <div class="muted">
+                    <p>الشكل الثنائي: 4 خانات (كل خانة: 1=شخطة — ، 0=نقطة ●) من الأعلى للأسفل.</p>
+                    <p>الشكل الـ16: حساب من قيمة ثنائية (مثال: 1010 → قيمة = 10 → شكل مرتبط).</p>
+                    <p>البيت الـ12: (قيمة % 12) تحدد البيت الروحاني.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة الإنسان -->
+    <div class="modal" id="humanModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-close" onclick="closeHumanModal()">&times;</div>
+                <h2 class="modal-title" id="humanModalTitle">الإنسان الميكروكوزم</h2>
+                <p class="modal-subtitle" id="humanModalSubtitle">التحليل الروحي والجسدي وفق علم الرمل</p>
+            </div>
+            
+            <div class="modal-body">
+                <div class="human-diagram">
+                    <div class="human-body" id="humanBody">
+                        <!-- سيتم إضافة النقاط ديناميكيًا عبر JavaScript -->
+                    </div>
+                    <p class="muted" style="margin-top: 10px; text-align: center;">
+                        <span style="display: inline-block; width: 15px; height: 15px; border-radius: 50%; background: var(--danger); margin-right: 5px;"></span> أماكن الخطر
+                        <span style="display: inline-block; width: 15px; height: 15px; border-radius: 50%; background: black; margin: 0 10px;"></span> مناطق الظلام
+                        <span style="display: inline-block; width: 15px; height: 15px; border-radius: 50%; background: white; margin-left: 5px;"></span> مناطق النور
+                    </p>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3 class="info-title">البيانات الأساسية</h3>
+                        <div class="info-content" id="humanBasicInfo">
+                            <!-- سيتم ملؤها ديناميكيًا -->
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3 class="info-title">الرسالة السرية</h3>
+                        <div class="info-content">
+                            <div class="secret-message" id="humanSecretMessage">
+                                <!-- سيتم ملؤها ديناميكيًا -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3 class="info-title">الخوارزمية الروحية</h3>
+                        <div class="info-content">
+                            <ol class="algorithm-steps" id="humanAlgorithm">
+                                <!-- سيتم ملؤها ديناميكيًا -->
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3 class="info-title">التوجيهات</h3>
+                        <div class="info-content">
+                            <div class="guidance-section" id="humanGuidance">
+                                <!-- سيتم ملؤها ديناميكيًا -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card human-details">
+                        <h3 class="info-title">الارتباطات الروحية</h3>
+                        <div class="info-content">
+                            <div class="human-detail" id="quranicConnection">
+                                <h4>الارتباط بالقرآن</h4>
+                                <p>السورة: <span class="highlight" id="quranSurah">سورة الفاتحة</span></p>
+                                <p>الآية: <span class="highlight" id="quranAyah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span></p>
+                                <p>الشرح: <span id="quranExplanation">هذه الخانة مرتبطة بسورة الفاتحة كأصل لكل الخيرات والبركات، وعند تكرارها مع الاسم الإلهي المذكور تفتح أبواب الرزق.</span></p>
+                            </div>
+                            
+                            <div class="human-detail" id="divineNames">
+                                <h4>الأسماء الإلهية</h4>
+                                <p>الأسماء: <span class="highlight" id="divineNamesList">الظاهر، الباطن، الأول، الآخر</span></p>
+                                <p>الشرح: <span id="divineNamesExplanation">هذه الأسماء تفتح أبواب الفهم والرؤية الروحية عند تكرارها مع التأمل في الشكل الرملي.</span></p>
+                            </div>
+                            
+                            <div class="human-detail" id="mysticLetters">
+                                <h4>الحروف السرية</h4>
+                                <p>الحروف: <span class="highlight" id="mysticLettersList">ن ق ي</span></p>
+                                <p>الشرح: <span id="mysticLettersExplanation">هذه الحروف تحمل سر النور واليقين، وتظهر عند تكرار اسم "السميع" 100 مرة مع التأمل في الشكل.</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card calculation-methods">
+                        <h3 class="info-title">معايير حسابات الرمل</h3>
+                        <div class="info-content">
+                            <ul>
+                                <li><strong>طريقة الحساب الأساسية:</strong> يتم حساب القيمة الثنائية لكل خانة (0=نقطة، 1=شخطة) ثم تحويلها إلى رقم عشري (من 0 إلى 15).</li>
+                                <li><strong>نظام البيوت:</strong> يتم تحديد البيت الروحاني بقسمة القيمة على 12 والباقي يحدد البيت (من 1 إلى 12).</li>
+                                <li><strong>نظام الأمهات:</strong> يتم تجميع 4 خانات لتشكيل "أم" واحدة، وهناك 4 أمهات أساسية تتحكم في القراءة.</li>
+                                <li><strong>نظام البنات:</strong> يتم توليد 4 خانات فرعية من الأمهات لتحليل التفاصيل الدقيقة.</li>
+                                <li><strong>نظام الحفيدات:</strong> يتم توليد 4 خانات إضافية من البنات لفهم أدق التفاصيل.</li>
+                                <li><strong>نظام الجفر:</strong> يتم ربط الحروف العربية مع الأشكال الرملية لفهم الرموز العميقة.</li>
+                                <li><strong>نظام الطوالع:</strong> يتم ربط كل شكل برقم وحرف ونجم لفهم تأثيراته الكونية.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات الخانات
+        const cellsData = [
+            {
+                id: 1,
+                binary: '0100',
+                names: ['قبض خارج', 'الظاهر', 'الأول', 'الآخر', 'الباطن'],
+                zodiac: 'المريخ',
+                element: 'نار',
+                divineNames: ['المقدم', 'المؤخر', 'الأول', 'الآخر', 'الظاهر'],
+                description: 'القبض الخارج فهو شئ قد خرج وصعب رجوعه او تحصيله',
+                secretMessage: 'رسالة سرية: القبض الخارج فهو شئ قد خرج وصعب رجوعه او تحصيله. اعلم أن هذا الشكل يحمل تحذيرات من الأول والآخر، وعند تكرار اسم "الظاهر" 71 مرة مع التأمل في هذا الشكل تفتح أبواب الحلول.',
+                algorithm: 'خوارزمية قبض خارج: 1. اقرأ سورة الإخلاص 7 مرات 2. كرر اسم "الظاهر" 71 مرة 3. اكتب همومك على ورقة 4. احرق الورقة 5. انتظر 40 يومًا لترى التغيير',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى الصعوبات، تجنب اتخاذ القرارات المهمة الآن، خذ وقتًا للتأمل.',
+                    financial: 'في الأمور المالية، تجنب المخاطرات، قد تفقد شيئًا قيمًا، كن حذرًا.',
+                    emotional: 'في العلاقات، تجنب الالتزامات الجديدة، قد تفقد شخصًا عزيزًا.'
+                }
+            },
+            {
+                id: 2,
+                binary: '1111',
+                names: ['اجتماع العاقبة', 'القادر المقتدر', 'المجتمع', 'المنير', 'الواضح'],
+                zodiac: 'عطارد',
+                element: 'تراب',
+                divineNames: ['الباطن', 'الوالي', 'المتعالي', 'البر', 'التواب'],
+                description: 'الجماعة ـــــ ـــــ ـــــ ـــــ تدل على بلوغ المطلوب والاجتماع بالمحبوب',
+                secretMessage: 'رسالة سرية: هناك يد غيبية معك وهناك من يمدك بالعون. اعلم أن هذا الشكل يحمل بركات الباطن الوالي، وعند تكرار اسم "يا قيوم" 100 مرة مع التأمل في هذا الشكل تفتح أبواب النجدة.',
+                algorithm: 'خوارزمية اجتماع العاقبة: 1. ابدأ بسورة الفاتحة 2. كرر اسم "يا قيوم" 100 مرة 3. اكتب اسم ما تريد 4. احرق الورقة وألقها في الماء 5. انتظر 7 أيام لترى النتائج',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى النجاح بعد الصعوبات، استعد للأخبار السعيدة، الوقت مناسب لاتخاذ القرارات المهمة.',
+                    financial: 'في الأمور المالية، تشير إلى ربح بعد خسارة، لا تيأس فالفرصة قريبة.',
+                    emotional: 'في العلاقات، تشير إلى اتصال بمن تحب بعد صعوبات، اصبر قليلًا.'
+                }
+            },
+            {
+                id: 3,
+                binary: '0101',
+                names: ['نقي الخد', 'السميع', 'البصير', 'الرحيم', 'الودود'],
+                zodiac: 'الزهرة',
+                element: 'هواء',
+                divineNames: ['السميع', 'البصير', 'الرحيم', 'الودود', 'الحميد'],
+                description: 'نقي الخد 0 ــــــ 0 0 0 قيل ان كوكبة المريخ',
+                secretMessage: 'رسالة سرية: تامل في كلمة نقي الخد فهي دليل السعد وتبلغ مناك وتشمت بذلك اعدائك. اعلم أن هذا الشكل يحمل بركات السميع البصير، وعند تكرار اسم "السميع" 100 مرة مع التأمل في هذا الشكل تفتح أبواب الفرح والسرور.',
+                algorithm: 'خوارزمية نقي الخد: 1. ابدأ بسورة الفاتحة 2. كrر اسم "السميع" 100 مرة 3. اكتب اسم ما تريد 4. احرق الورقة وألقها في الماء 5. انتظر 7 أيام لترى النتائج',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى الفرح والسرور، استعد للأخبار السعيدة، الوقت مناسب لاتخاذ القرارات المهمة.',
+                    financial: 'في الأمور المالية، تشير إلى ربح كبير، لا تتردد في المخاطرة المحسوبة.',
+                    emotional: 'في العلاقات، تشير إلى اجتماع بمن تحب، استعد للفرح القريب.'
+                }
+            },
+            {
+                id: 4,
+                binary: '0000',
+                names: ['البياض', 'الرزاق', 'الفتاح', 'الخالق', 'الباري'],
+                zodiac: 'القمر',
+                element: 'ماء',
+                divineNames: ['الرزاق', 'الفتاح', 'الخالق', 'الباري', 'العليم'],
+                description: 'البياض ــــــــ ــــــــ 0 ــــــــ هذا الشكل سعد ثابت كوكبة القمر',
+                secretMessage: 'رسالة سرية: استيقظ من نومتك فالرزق اليك دان من غير تعويق ببركة النبي يوسف الصديق. اعلم أن هذا الشكل يحمل بركات الرزاق الفتاح، وعند تكرار اسم "العليم" 33 مرة مع التأمل في هذا الشكل تفتح أبواب الرزق.',
+                algorithm: 'خوارزمية البياض: 1. اقرأ سورة الملك قبل النوم 2. كرر اسم "العليم" 33 مرة 3. اكتب رغبتك على ورقة بيضاء 4. ضعها تحت الماء 5. انتظر 3 أيام لترى النتائج',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى النجاح في المشاريع، ابدأ ما تؤجله، الوقت مناسب للسفر والتنقل.',
+                    financial: 'في الأمور المالية، تشير إلى رزق قريب، ابحث عن فرص جديدة، الوقت مناسب للاستثمار.',
+                    emotional: 'في العلاقات، تشير إلى لقاءات سعيدة، استعد للاخبار السارة.'
+                }
+            },
+            {
+                id: 5,
+                binary: '1010',
+                names: ['العقلة', 'الكريم', 'الواسع', 'القيوم', 'الحي'],
+                zodiac: 'زحل',
+                element: 'تراب',
+                divineNames: ['الكريم', 'الواسع', 'القيوم', 'الحي', 'القيوم'],
+                description: 'العقلة 0 ــــــ ــــــ 0 0 يدل على صلاح المسالة بعد تعويقها',
+                secretMessage: 'رسالة سرية: اقرأ يا قيوم بنورك اهتديت يارب 71 في كل وقت وانت مستلهم للنور فرح مسرور. اعلم أن هذا الشكل يحمل بركات الكريم الواسع، وعند تكرار اسم "ياقيوم" 71 مرة مع التأمل في هذا الشكل تفتح أبواب الحلول.',
+                algorithm: 'خوارزمية العقلة: 1. اقرأ سورة الإخلاص 7 مرات 2. كرر اسم "ياقيوم" 71 مرة 3. اكتب همومك على ورقة 4. احرق الورقة 5. انتظر 40 يومًا لترى التغيير',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى التأجيل والانتظار، كن صبورًا فالحل قريب، لا تستعجل الأمور.',
+                    financial: 'في الأمور المالية، تجنب المخاطرات، قد تواجه تأخيرًا في المدفوعات، كن صبورًا.',
+                    emotional: 'في العلاقات، تشير إلى صعوبات مؤقتة، تحتاج إلى الصبر والتأني.'
+                }
+            },
+            {
+                id: 6,
+                binary: '1100',
+                names: ['طريق يسر', 'الحي', 'القيوم', 'الواحد', 'الصمد'],
+                zodiac: 'الشمس',
+                element: 'نار',
+                divineNames: ['الحي', 'القيوم', 'الواحد', 'الصمد', 'القادر'],
+                description: 'طريق يسر ــــــ ــــــ 0 0 يدل على السهولة واليسر في الأمور',
+                secretMessage: 'رسالة سرية: فالفال سعيد والراي سديد وان نويت السفر فان طريقة مجلية. اعلم أن هذا الشكل يحمل بركات الواحد الصمد، وعند تكرار اسم "القادر" 71 مرة مع التأمل في هذا الشكل تفتح أبواب النجاح.',
+                algorithm: 'خوارزمية طريق يسر: 1. اقرأ سورة الإخلاص 11 مرة 2. كرر اسم "الحي" 100 مرة 3. اكتب اسم ما تريد 4. احرق الورقة وألقها في الماء 5. انتظر 3 أيام لترى النتائج',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى السهولة واليسر، استعد للنجاح السريع، الوقت مناسب لاتخاذ القرارات المهمة.',
+                    financial: 'في الأمور المالية، تشير إلى ربح سريع، لا تتردد في المخاطرة المحسوبة.',
+                    emotional: 'في العلاقات، تشير إلى سهولة الاتصال، اطلب ما تريد بثقة.'
+                }
+            },
+            {
+                id: 7,
+                binary: '1001',
+                names: ['اجتماع بيت الملك', 'الودود', 'المجيد', 'الشهيد', 'الحق'],
+                zodiac: 'المشتري',
+                element: 'هواء',
+                divineNames: ['الودود', 'المجيد', 'الشهيد', 'الحق', 'المبين'],
+                description: 'اجتماع بيت الملك ــــــ 0 0 ــــــ يدل على الاجتماع والنجاح',
+                secretMessage: 'رسالة سرية: فيها بشرى باجتماع بالمطلوب ونيل المرغوب. اعلم أن هذا الشكل يحمل بركات الودود المجيد، وعند تكرار اسم "الشهيد" 100 مرة مع التأمل في هذا الشكل تفتح أبواب الاجتماع.',
+                algorithm: 'خوارزمية اجتماع بيت الملك: 1. ابدأ بسورة الفاتحة 2. كرر اسم "الشهيد" 100 مرة 3. اكتب اسم ما تريد 4. احرق الورقة وألقها في الماء 5. انتظر 7 أيام لترى النتائج',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى الاجتماع والنجاح، استعد للأخبار السعيدة، الوقت مناسب لاتخاذ القرارات المهمة.',
+                    financial: 'في الأمور المالية، تشير إلى ربح كبير، لا تتردد في المخاطرة المحسوبة.',
+                    emotional: 'في العلاقات، تشير إلى اجتماع bمن تحب، استعد للفرح القريب.'
+                }
+            },
+            {
+                id: 8,
+                binary: '0011',
+                names: ['الجودلة', 'اللطيف', 'الخبير', 'الرحمن', 'الرحيم'],
+                zodiac: 'الزهرة',
+                element: 'ماء',
+                divineNames: ['اللطيف', 'الخبير', 'الرحمن', 'الرحيم', 'الرؤوف'],
+                description: 'الجودلة 0 0 ــــــ 0 وهو سعد منقلب كوكبه الزهرة',
+                secretMessage: 'رسالة سرية: ابشر بنجاح امرك وسعدك ولابد من الرزق لك بغلام وتفرح بة على كيد الئام. اعلم أن هذا الشكل يحمل بركات الملك القدوس، وعند تكرار اسم "المهيمن" 41 مرة مع التأمل في هذا الشكل تفتح أبواب العلم والحكمة.',
+                algorithm: 'خوارزمية أحيان: 1. ابدأ بالحمد والصلاة على النبي 2. كرر اسم "المهيمن" 41 مرة 3. اكتب سؤالك على ورقة 4. ضع الورقة تحت وسادتك 5. استيقظ مبكرًا وستجد الحل',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى العلم والحكمة، اطلب العلم وستنال ما تريد، هذا وقت مناسب لاتخاذ القرارات المهمة.',
+                    financial: 'في الأمور المالية، تشير إلى ربح بعد خسارة، لا تيأس فالفرصة قريبة.',
+                    emotional: 'في العلاقات، تشير إلى فهم عميق، استعد للاخبار السارة.'
+                }
+            },
+            {
+                id: 9,
+                binary: '1011',
+                names: ['قبض داخل', 'المنير', 'الواضح', 'الصافي', 'المبارك'],
+                zodiac: 'الشمس',
+                element: 'نار',
+                divineNames: ['الرؤوف', 'الرحيم', 'الودود', 'اللطيف', 'الخبير'],
+                description: 'قبض داخل ــــــ 0 ــــــ ــــــ يدل على الرزق القريب',
+                secretMessage: 'رسالة سرية: شيء مقبل وداخل عليك خبر تسمع او رزق ياتي. اعلم أن هذا الشكل يحمل بركات ذو الجلال والإكرام، وعند تكرار اسم "الرؤوف" 100 مرة مع التأمل في this الشكل تفتح أبواب الرزق.',
+                algorithm: 'خوارزمية قبض داخل: 1. اقرأ سورة الإخلاص 11 مرة 2. كرر اسم "الرؤوف" 100 مرة 3. اكتب اسم ما تريد 4. احرق الورقة وألقها في الماء 5. انتظر 3 أيام لترى النتائج',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى الرزق القريب، استعد للأخبار السعيدة، الوقت مناسب لاتخاذ القرارات المهمة.',
+                    financial: 'في الأمور المالية، تشير إلى ربح قريب، ابحث عن فرص جديدة.',
+                    emotional: 'في العلاقات، تشير إلى اجتماع قريب، استعد للفرح.'
+                }
+            },
+            {
+                id: 10,
+                binary: '0111',
+                names: ['عتبة داخلة', 'العزيز', 'الجبار', 'الخالق', 'الباري'],
+                zodiac: 'المشتري',
+                element: 'هواء',
+                divineNames: ['العزيز', 'الجبار', 'الخالق', 'الباري', 'المصور'],
+                description: 'عتبة داخلة 0 ــــــ ــــــ ــــــ يدل على العز والتمكين',
+                secretMessage: 'رسالة سرية: ابشر باجتماع الاحباب وان سالت عن السفر فان لك صالح. اعلم أن هذا الشكل يحمل بركات العزيز الجبار، وعند تكرار اسم "الخالق" 100 مرة مع التأمل في هذا الشكل تفتح أبواب العز والتمكين.',
+                algorithm: 'خوارزمية عتبة داخلة: 1. توضأ وصل ركعتين 2. كرر اسم "الخالق" 100 مرة 3. اكتب اسم ما تريد تحقيقه 4. احفظ الورقة في مكان مقدس 5. انتظر 7 أيام لترى النتائج',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى العز والتمكين، استعد لبلوغ أهدافك، الوقت مناسب للبدء في مشاريع جديدة.',
+                    financial: 'في الأمور المالية، تشير إلى ربح بعد خسارة، لا تيأس فالفرصة قريبة، ابحث عن فرص جديدة.',
+                    emotional: 'في العلاقات، تشير إلى تقوية الروابط، استعد للفرح القريب.'
+                }
+            },
+            {
+                id: 11,
+                binary: '1101',
+                names: ['انكيس', 'اليانور', 'اللطيف', 'الخبير', 'العزيز'],
+                zodiac: 'المريخ',
+                element: 'نار',
+                divineNames: ['اليانور', 'اللطيف', 'الخبير', 'العزيز', 'القادر'],
+                description: 'انكيس ــــــ ــــــ 0 ــــــ يدل على الصعوبات والتحديات',
+                secretMessage: 'رسالة سرية: اصبر فان الصبر سلامة والعجلة الندامة. اعلم أن هذا الشكل يحمل تحذيرات من اللطيف الخبير، وعند تكرار اسم "اليانор" 71 مرة مع التأمل في هذا الشكل تتحول الصعوبات إلى سهولة.',
+                algorithm: 'خوارزمية الانكيس: 1. اقرأ سورة الإخلاص 7 مرات 2. كرر اسم "اليانور" 71 مرة 3. اكتب همومك على ورقة 4. احرق الورقة 5. انتظر 40 يومًا لترى التغيير',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى الصعوبات، تجنب اتخاذ القرارات المهمة الآن، خذ وقتًا للتأمل.',
+                    financial: 'في الأمور المالية، تجنب المخاطرات، لا تضمن لأحد ولا تطلب الضمان، الوقت غير مناسب للاستثمار.',
+                    emotional: 'في العلاقات، تجنب الالتزامات الجديدة، قد تواجه تحديات.'
+                }
+            },
+            {
+                id: 12,
+                binary: '1110',
+                names: ['الحمرة', 'اليالطيف', 'العلي', 'العظيم', 'الكريم'],
+                zodiac: 'زحل',
+                element: 'تراب',
+                divineNames: ['اليالطيف', 'العلي', 'العظيم', 'الكريم', 'الوالي'],
+                description: 'الحمرة ــــــ ــــــ ــــــ 0 يدل على الخطر والتحدي',
+                secretMessage: 'رسالة سرية: اترك هذا الضمير فان فية التعسير والصبر سلامة والعجل ندامة. اعلم أن هذا الشكل يحمل تحذيرات من العلي العظيم، وعند تكرار اسم "اليالطيف" 71 مرة مع التأمل في هذا الشكل تتحول الصعوبات إلى سهولة.',
+                algorithm: 'خوارزمية الحمرة: 1. توضأ وصل ركعتين 2. كرر اسم "اليالطيف" 71 مرة 3. اكتب همومك على ورقة 4. احرق الورقة 5. انتظر 40 يومًا لترى التغيير',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى الخطر، تجنب اتخاذ أي قرارات مصيرية، خذ وقتًا للتأمل والتفكير.',
+                    financial: 'في الأمور المالية، تجنب أي استثمارات جديدة، قد تواجه خسائر كبيرة.',
+                    emotional: 'في العلاقات، تجنب الالتزامات الجديدة، قد تواجه صعوبات.'
+                }
+            },
+            {
+                id: 13,
+                binary: '0010',
+                names: ['عتية خارجة', 'يانور', 'الجليل', 'الكبير', 'العظيم'],
+                zodiac: 'زحل',
+                element: 'ترab',
+                divineNames: ['يانور', 'الجليل', 'الكبير', 'العظيم', 'الكريم'],
+                description: 'عتية خارجة 0 0 ــــــ 0 يدل على التعكيس والتشويش',
+                secretMessage: 'رسالة سرية: اترك هذا المطلب تنجو من التعب ولابد بعد التعب من زوال المحذور. اعلم أن هذا الشكل يحمل تحذيرات من الجليل الكبير، وعند تكرار اسم "يانور" 71 مرة مع التأمل في هذا الشكل تتحول الصعوبات إلى سهولة.',
+                algorithm: 'خوارزمية عتية خارجة: 1. اقرأ سورة الفاتحة 7 مرات 2. كرر اسم "يانور" 71 مرة 3. اكتب همومك على ورقة 4. احرق الورقة 5. انتظر 40 يومًا لترى التغيير',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى التعكيس والتشويش، تجنب اتخاذ أي قرارات مصيرية، خذ وقتًا للتأمل.',
+                    financial: 'في الأمور المالية، تجنب أي استثمارات جديدة، قد تواجه خسائر كبيرة.',
+                    emotional: 'في العلاقات، تجنب الالتزامات الجديدة، قد تواجه صعوبات.'
+                }
+            },
+            {
+                id: 14,
+                binary: '0001',
+                names: ['نصرة خارجة', 'القادر', 'الواحد', 'الصمد', 'القادر'],
+                zodiac: 'الشمس',
+                element: 'نار',
+                divineNames: ['القادر', 'الواحد', 'الصمد', 'القادر', 'المجيد'],
+                description: 'نصرة خارجة 0 0 0 ــــــ يدل على النجاح واليسر',
+                secretMessage: 'رسالة سرية: فالفال سعيد والراي سديد وان نويت السفر فان طريقة مجلية. اعلم أن هذا الشكل يحمل بركات الواحد الصمد، وعند تكرار اسم "القادر" 71 مرة مع التأمل في هذا الشكل تفتح أبواب النجاح.',
+                algorithm: 'خوارزمية نصرة خارجة: 1. اقرأ سورة الفاتحة 7 مرات 2. كرر اسم "القادر" 71 مرة 3. اكتب اسم ما تريد 4. احرق الورقة وألقها في الماء 5. انتظر 7 أيام لترى النتائج',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى النجاح واليسر، استعد للأخبار السعيدة، الوقت مناسب لاتخاذ القرارات المهمة.',
+                    financial: 'في الأمور المالية، تشير إلى ربح كبير، لا تتردد في المخاطرة المحسوبة.',
+                    emotional: 'في العلاقات، تشير إلى سهولة الاتصال، اطلب ما تريد بثقة.'
+                }
+            },
+            {
+                id: 15,
+                binary: '1000',
+                names: ['نصرة داخلة', 'يا هو', 'الحي', 'القيوم', 'القادر'],
+                zodiac: 'المشتري',
+                element: 'هواء',
+                divineNames: ['يا هو', 'الحي', 'القيوم', 'القادر', 'المجيد'],
+                description: 'نصرة داخلة ــــــ 0 0 0 يدل على النصر والدعم',
+                secretMessage: 'رسالة سرية: فالفال سعيد والراي سديد وان نويت السفر فان طريقة مجلية. اعلم أن this الشكل يحمل بركات الواحد الصمد، وعند تكرار اسم "القادر" 71 مرة مع التأمل في هذا الشكل تفتح أبواب النجاح.',
+                algorithm: 'خوارزمية نصرة داخلة: 1. توضأ وصل ركعتين 2. كرر اسم "يا هو" 99 مرة 3. اكتب اسم ما تريد 4. احفظ الورقة في مكان مقدس 5. انتظر 7 أيام لترى النتائج',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى النصر والدعم، استعد للنجاح، الوقت مناسب لاتخاذ القرارات المهمة.',
+                    financial: 'في الأمور المالية، تشير إلى حل الديون وزيادة الرزق، الوقت مناسب للاستثمار.',
+                    emotional: 'في العلاقات، تشير إلى الدعم والمساعدة، اطلب الدعم من المقربين.'
+                }
+            },
+            {
+                id: 16,
+                binary: '0110',
+                names: ['أحيان', 'المهيمن', 'الملك', 'القدوس', 'السلام'],
+                zodiac: 'الزهرة',
+                element: 'ماء',
+                divineNames: ['المهيمن', 'الملك', 'القدوس', 'السلام', 'المؤمن'],
+                description: 'أحيان 0 ــــــ ــــــ 0 يدل على العلم والحكمة',
+                secretMessage: 'رسالة سرية: ابشر بنجاح امرك وسعدك ولابد من الرزق لك بغلام وتفرح بة على كيد الئام. اعلم أن هذا الشكل يحمل بركات الملك القدوس، وعند تكرار اسم "المهيمn" 41 مرة مع التأمل في هذا الشكل تفتح أبواب العلم والحكمة.',
+                algorithm: 'خوارزمية أحيان: 1. ابدأ بالحمد والصلاة على النبي 2. كرر اسم "المهيمن" 41 مرة 3. اكتب سؤالك على ورقة 4. ضع الورقة تحت وسادتك 5. استيقظ مبكرًا وستجد الحل',
+                guidance: {
+                    general: 'هذه الخانة تشير إلى العلم والحكمة، اطلب العلم وستنال ما تريد، هذا وقت مناسب لاتخاذ القرارات المهمة.',
+                    financial: 'في الأمور المالية، تشير إلى ربح بعد خسارة، لا تيأس فالفرصة قريبة.',
+                    emotional: 'في العلاقات، تشير إلى فهم عميق، استعد للاخبار السارة.'
+                }
+            }
+        ];
+
+        // تعريف مناطق الجسم البشري المرتبطة بكل خانة
+        const humanBodyZones = {
+            1: { x: 50, y: 100, type: 'danger', name: 'الرأس - التفكير', description: 'منطقة التفكير والقلق' },
+            2: { x: 150, y: 150, type: 'success', name: 'القلب - العواطف', description: 'منطقة العواطف والمحبة' },
+            3: { x: 200, y: 100, type: 'success', name: 'الوجه - النور', description: 'منطقة النور والجمال' },
+            4: { x: 150, y: 200, type: 'success', name: 'الصدر - الرزق', description: 'منطقة الرزق والبركة' },
+            5: { x: 150, y: 250, type: 'warning', name: 'البطن - الصبر', description: 'منطقة الصبر والتحديات' },
+            6: { x: 100, y: 300, type: 'success', name: 'اليد اليمنى - السهولة', description: 'منطقة السهولة واليسر' },
+            7: { x: 200, y: 300, type: 'success', name: 'اليد اليسرى - الاجتماع', description: 'منطقة الاجتماع والنجاح' },
+            8: { x: 150, y: 350, type: 'success', name: 'الصدر السفلي - الحكمة', description: 'منطقة الحكمة والعلم' },
+            9: { x: 100, y: 400, type: 'success', name: 'الساق اليمنى - الرزق', description: 'منطقة الرزق القريب' },
+            10: { x: 200, y: 400, type: 'success', name: 'الساق اليسرى - العز', description: 'منطقة العز والتمكين' },
+            11: { x: 150, y: 450, type: 'danger', name: 'القدم اليمنى - الصعوبات', description: 'منطقة الصعوبات والتحديات' },
+            12: { x: 100, y: 450, type: 'danger', name: 'القدم اليسرى - الخطر', description: 'منطقة الخطر والتحدي' },
+            13: { x: 50, y: 250, type: 'warning', name: 'الكتف الأيسر - التشويش', description: 'منطقة التشويش والتعكيس' },
+            14: { x: 250, y: 250, type: 'success', name: 'الكتف الأيمن - النجاح', description: 'منطقة النجاح واليسر' },
+            15: { x: 150, y: 500, type: 'success', name: 'القدمان - النصر', description: 'منطقة النصر والدعم' },
+            16: { x: 150, y: 100, type: 'success', name: 'الجبهة - الحكمة', description: 'منطقة الحكمة والعلم' }
+        };
+
+        // إنشاء الشبكة الأساسية (16 خانة)
+        function createBasicGrid() {
+            const rows = [1, 2, 3, 4];
+            rows.forEach(rowNum => {
+                const row = document.getElementById(`row-${rowNum}`);
+                row.innerHTML = '';
+                
+                for (let i = 0; i < 4; i++) {
+                    const cellIndex = (rowNum - 1) * 4 + i;
+                    const cellData = cellsData[cellIndex];
+                    
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.id = cellData.id;
+                    
+                    // تحويل الشكل الثنائي إلى رموز (نقطة وشخطة)
+                    let dotsHtml = '';
+                    for (let j = 0; j < 4; j++) {
+                        if (cellData.binary[j] === '0') {
+                            dotsHtml += '●';
+                        } else {
+                            dotsHtml += '—';
+                        }
+                        if (j < 3) dotsHtml += '<br>';
+                    }
+                    
+                    cell.innerHTML = `
+                        <div class="dots">${dotsHtml}</div>
+                        <div class="meta">${cellData.id}</div>
+                    `;
+                    
+                    // إضافة أحداث النقر
+                    cell.addEventListener('click', () => {
+                        toggleCell(cell);
+                        updatePanel(cellData);
+                    });
+                    
+                    // إضافة حدث النقر المزدوج لفتح نافذة الإنسان
+                    cell.addEventListener('dblclick', () => {
+                        showHumanDiagram(cellData.id);
+                    });
+                    
+                    row.appendChild(cell);
+                }
+            });
+        }
+
+        // تبديل حالة الخانة (تفعيل/إلغاء تفعيل)
+        function toggleCell(cell) {
+            cell.classList.toggle('active');
+        }
+
+        // تحديث لوحة المعلومات
+        function updatePanel(cellData) {
+            const panelContent = document.getElementById('panelContent');
+            
+            panelContent.innerHTML = `
+                <div class="kv"><span>الرقم:</span> <strong>${cellData.id}</strong></div>
+                <div class="kv"><span>الشكل الثنائي:</span> <strong>${cellData.binary.replace(/0/g, '●').replace(/1/g, '—')}</strong></div>
+                <div class="kv"><span>الأسماء:</span> <strong>${cellData.names.join('، ')}</strong></div>
+                <div class="kv"><span>العنصر:</span> <strong>${cellData.element}</strong></div>
+                <div class="kv"><span>البروج:</span> <strong>${cellData.zodiac}</strong></div>
+                <div class="kv"><span>الأسماء الإلهية:</span> <strong>${cellData.divineNames.join('، ')}</strong></div>
+                
+                <div class="secret-message" style="margin-top: 15px;">
+                    ${cellData.secretMessage}
+                </div>
+                
+                <div class="info-grid" style="margin-top: 15px;">
+                    <div class="info-card">
+                        <h3 class="info-title">الخوارزمية</h3>
+                        <div class="info-content">
+                            <ol class="algorithm-steps">
+                                ${cellData.algorithm.split(' 2. ')[0].replace('خوارزمية ', '')}
+                                ${cellData.algorithm.split(' 2. ').slice(1).map(step => `<li>${step.replace(' 3.', '').replace(' 4.', '').replace(' 5.', '')}</li>`).join('')}
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3 class="info-title">التوجيهات</h3>
+                        <div class="info-content">
+                            <div class="guidance-section">
+                                <div class="guidance-item">
+                                    <div class="guidance-title">عام:</div>
+                                    <div>${cellData.guidance.general}</div>
+                                </div>
+                                <div class="guidance-item">
+                                    <div class="guidance-title">مالي:</div>
+                                    <div>${cellData.guidance.financial}</div>
+                                </div>
+                                <div class="guidance-item">
+                                    <div class="guidance-title">عاطفي:</div>
+                                    <div>${cellData.guidance.emotional}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // إظهار نافذة الإنسان
+        function showHumanDiagram(cellId) {
+            const cellData = cellsData.find(cell => cell.id === parseInt(cellId));
+            const humanModal = document.getElementById('humanModal');
+            const humanBody = document.getElementById('humanBody');
+            
+            // تحديث محتوى النافذة
+            document.getElementById('humanModalTitle').textContent = `الإنسان الميكروكوزم - ${cellData.names[0]}`;
+            document.getElementById('humanModalSubtitle').textContent = `تحليل روحاني لـ ${cellData.names.join('، ')}`;
+            
+            // تحديث الرسالة السرية
+            document.getElementById('humanSecretMessage').textContent = cellData.secretMessage;
+            
+            // تحديث الخوارزمية
+            const algorithmSteps = cellData.algorithm.split(' 2. ').slice(1);
+            let algorithmHtml = '';
+            for (let i = 0; i < algorithmSteps.length; i++) {
+                const step = algorithmSteps[i].replace(' 3.', '').replace(' 4.', '').replace(' 5.', '');
+                algorithmHtml += `<li>${step}</li>`;
+            }
+            document.getElementById('humanAlgorithm').innerHTML = algorithmHtml;
+            
+            // تحديث التوجيهات
+            const guidanceHtml = `
+                <div class="guidance-item">
+                    <div class="guidance-title">عام:</div>
+                    <div>${cellData.guidance.general}</div>
+                </div>
+                <div class="guidance-item">
+                    <div class="guidance-title">مالي:</div>
+                    <div>${cellData.guidance.financial}</div>
+                </div>
+                <div class="guidance-item">
+                    <div class="guidance-title">عاطفي:</div>
+                    <div>${cellData.guidance.emotional}</div>
+                </div>
+            `;
+            document.getElementById('humanGuidance').innerHTML = guidanceHtml;
+            
+            // تحديث الارتباطات القرآنية
+            document.getElementById('quranSurah').textContent = cellData.id <= 8 ? 'سورة الفاتحة' : 'سورة الإخلاص';
+            document.getElementById('quranAyah').textContent = cellData.id <= 8 ? 
+                'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ' : 
+                'قُلْ هُوَ اللَّهُ أَحَدٌ';
+            document.getElementById('quranExplanation').textContent = 
+                `هذه الخانة مرتبطة ب${cellData.id <= 8 ? 'سورة الفاتحة' : 'سورة الإخلاص'} كأصل لكل الخيرات والبركات، وعند تكرارها مع الاسم الإلهي المذكور تفتح أبواب الرزق.`;
+            
+            // تحديث الأسماء الإلهية
+            document.getElementById('divineNamesList').textContent = cellData.divineNames.join('، ');
+            document.getElementById('divineNamesExplanation').textContent = 
+                `هذه الأسماء تفتح أبواب الفهم والرؤية الروحية عند تكرارها مع التأمل في الشكل الرملي.`;
+            
+            // تحديث الحروف السرية
+            const secretLetters = cellData.names[0].substring(0, 3).split('').join(' ');
+            document.getElementById('mysticLettersList').textContent = secretLetters;
+            document.getElementById('mysticLettersExplanation').textContent = 
+                `هذه الحروف تحمل سر النور واليقين، وتظهر عند تكرار اسم "${cellData.divineNames[0]}" ${cellData.algorithm.includes('71') ? '71' : '100'} مرة مع التأمل في الشكل.`;
+            
+            // مسح النقاط السابقة
+            const existingPoints = document.querySelectorAll('.human-point');
+            existingPoints.forEach(point => point.remove());
+            
+            // إضافة نقاط الجسم وفقًا لبيانات الخانة
+            const zone = humanBodyZones[cellId];
+            const point = document.createElement('div');
+            point.className = `human-point ${zone.type}`;
+            point.style.left = `${zone.x}px`;
+            point.style.top = `${zone.y}px`;
+            point.textContent = cellId;
+            point.title = zone.name;
+            
+            humanBody.appendChild(point);
+            
+            // عرض النافذة
+            humanModal.style.display = 'flex';
+        }
+
+        // إغلاق نافذة الإنسان
+        function closeHumanModal() {
+            document.getElementById('humanModal').style.display = 'none';
+        }
+
+        // إنشاء شبكة الشطرنج
+        function createChessGrid(size) {
+            const chessArea = document.getElementById('chess-area');
+            chessArea.innerHTML = '';
+            
+            const totalCells = size;
+            const cols = size === 32 ? 8 : (size === 40 ? 8 : (size === 64 ? 8 : 4));
+            const rows = totalCells / cols;
+            
+            for (let i = 0; i < rows; i++) {
+                const row = document.createElement('div');
+                row.className = 'row';
+                
+                for (let j = 0; j < cols; j++) {
+                    const cellIndex = i * cols + j;
+                    if (cellIndex < cellsData.length) {
+                        const cellData = cellsData[cellIndex];
+                        
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.id = cellData.id;
+                        
+                        // تحويل الشكل الثنائي إلى رموز (نقطة وشخطة)
+                        let dotsHtml = '';
+                        for (let k = 0; k < 4; k++) {
+                            if (cellData.binary[k] === '0') {
+                                dotsHtml += '●';
+                            } else {
+                                dotsHtml += '—';
+                            }
+                            if (k < 3) dotsHtml += '<br>';
+                        }
+                        
+                        cell.innerHTML = `
+                            <div class="dots">${dotsHtml}</div>
+                            <div class="meta">${cellData.id}</div>
+                        `;
+                        
+                        // إضافة أحداث النقر
+                        cell.addEventListener('click', () => {
+                            toggleCell(cell);
+                            updatePanel(cellData);
+                        });
+                        
+                        // إضافة حدث النقر المزدوج لفتح نافذة الإنسان
+                        cell.addEventListener('dblclick', () => {
+                            showHumanDiagram(cellData.id);
+                        });
+                        
+                        row.appendChild(cell);
+                    }
+                }
+                
+                chessArea.appendChild(row);
+            }
+        }
+
+        // توليد إعداد مسبق
+        function generatePreset(size) {
+            if (size === 16) {
+                createBasicGrid();
+                document.getElementById('chess-area').innerHTML = '';
+            } else {
+                createChessGrid(size);
+            }
+        }
+
+        // تبديل وضع الشطرنج
+        function toggleChess() {
+            const chessArea = document.getElementById('chess-area');
+            if (chessArea.style.display === 'none' || chessArea.style.display === '') {
+                chessArea.style.display = 'block';
+                createChessGrid(16);
+            } else {
+                chessArea.style.display = 'none';
+            }
+        }
+
+        // مسح الكل
+        function clearAll() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                cell.classList.remove('active');
+            });
+            
+            document.getElementById('panelContent').innerHTML = 
+                '<p class="muted">اضغط على أي خلية لعرض الكود والبيانات (ثنائي → شكل16 → بيت12).</p>';
+        }
+
+        // تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            createBasicGrid();
+            
+            // إعداد حدث إغلاق النافذة عند النقر خارج المحتوى
+            window.onclick = function(event) {
+                const modal = document.getElementById('humanModal');
+                if (event.target === modal) {
+                    closeHumanModal();
+                }
+            };
+        });
+    </script>
+</body>
+</html>
